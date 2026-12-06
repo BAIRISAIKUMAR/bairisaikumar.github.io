@@ -231,6 +231,20 @@ const Contact = () => {
     e.preventDefault();
     setStatus('Sending...');
 
+    const isLocal =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+
+    if (!isLocal) {
+      const subject = encodeURIComponent(`Portfolio Contact from ${formData.name}`);
+      const body = encodeURIComponent(
+        `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+      );
+      window.location.href = `mailto:${resumeData.personalInfo.email}?subject=${subject}&body=${body}`;
+      setStatus('Opening your email app to send the message.');
+      return;
+    }
+
     try {
       const response = await fetch('http://localhost:3005/api/contact', {
         method: 'POST',
@@ -245,7 +259,7 @@ const Contact = () => {
         setStatus('Failed to send message.');
       }
     } catch {
-      setStatus('Unable to reach mail server.');
+      setStatus('Unable to reach local mail server.');
     }
   };
 
@@ -390,7 +404,10 @@ const Contact = () => {
                     margin: 0,
                     textAlign: 'center',
                     fontSize: '14px',
-                    color: status.includes('successfully') ? 'var(--mint)' : 'var(--warm)'
+                    color:
+                      status.includes('successfully') || status.includes('Opening')
+                        ? 'var(--mint)'
+                        : 'var(--warm)'
                   }}
                 >
                   {status}
